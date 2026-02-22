@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TNICU Certification Tracker</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>body{margin:0;font-family:system-ui}#loading{display:flex;justify-content:center;align-items:center;height:100vh;flex-direction:column;color:#475569}#loading .spinner{width:40px;height:40px;border:4px solid #e2e8f0;border-top:4px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px}@keyframes spin{to{transform:rotate(360deg)}}</style>
+</head>
+<body>
+<div id="root"><div id="loading"><div class="spinner"></div>Loading TNICU Dashboard...</div></div>
+<script>
+fetch('https://wodnzecjprzjqcgglirg.supabase.co/rest/v1/source_files?name=eq.tnicu-dashboard.jsx&select=content', {
+  headers: { 'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvZG56ZWNqcHJ6anFjZ2dsaXJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE3MTY1MzYsImV4cCI6MjA4NzI5MjUzNn0.nqEDi5ZwqtqvWamLVFJpCttdGY7e0OjCYgaSjZwOVM0' }
+})
+.then(function(r) { return r.json(); })
+.then(function(rows) {
+  if (!rows.length) { document.getElementById('loading').textContent = 'Error: source not found'; return; }
+  var code = rows[0].content;
+  code = code.replace('import { useState, useMemo } from "react";', 'const { useState, useMemo } = React;');
+  code = code.replace('export default function App()', 'function App()');
+  code += '\nconst root = ReactDOM.createRoot(document.getElementById("root"));\nroot.render(React.createElement(App));';
+  var output = Babel.transform(code, { presets: ['react'] }).code;
+  var script = document.createElement('script');
+  script.textContent = output;
+  document.body.appendChild(script);
+})
+.catch(function(err) { document.getElementById('loading').textContent = 'Error: ' + err.message; });
+</script>
+</body>
+</html>
